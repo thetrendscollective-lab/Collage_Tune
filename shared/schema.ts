@@ -1,0 +1,28 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, json } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const orders = pgTable("orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email").notNull(),
+  theme: text("theme"),
+  message: text("message"),
+  photoUrls: json("photo_urls").$type<string[]>().notNull().default([]),
+  status: text("status").notNull().default("pending"), // pending, payment_confirmed, in_progress, creating_song, creating_video, completed
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  amount: integer("amount").notNull().default(15000), // $150.00 in cents
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertOrderSchema = createInsertSchema(orders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  stripePaymentIntentId: true,
+});
+
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type Order = typeof orders.$inferSelect;
