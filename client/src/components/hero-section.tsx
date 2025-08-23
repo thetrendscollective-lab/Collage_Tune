@@ -16,10 +16,13 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
                 Turn Moments into Melodies
               </span>
             </div>
-            <h2 className="text-4xl lg:text-6xl font-bold leading-tight mb-6">
+            <h2 className="text-4xl lg:text-6xl font-bold leading-tight mb-4">
+              <span className="text-accent italic">If your pictures could sing...</span>
+            </h2>
+            <h3 className="text-3xl lg:text-5xl font-bold leading-tight mb-6">
               Turn Your Photos Into a{" "}
               <span className="text-accent">Personalized Song</span>
-            </h2>
+            </h3>
             <p className="text-xl text-gray-100 mb-8 leading-relaxed">
               Upload up to 25 photos and our talented musicians will create a custom song with a beautiful video montage of your memories.
             </p>
