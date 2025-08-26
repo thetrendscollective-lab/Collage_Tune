@@ -28,32 +28,90 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
     onUrlsChange?.(newUploadedFiles.map(uf => uf.url));
   };
 
-  const handleGetUploadParameters = async () => {
-    try {
-      const response = await apiRequest("POST", "/api/upload-url");
-      const data = await response.json();
-      return {
-        method: "PUT" as const,
-        url: data.uploadURL,
-      };
-    } catch (error) {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    // Check file limits
+    if (uploadedFiles.length + files.length > 25) {
       toast({
-        title: "Error",
-        description: "Failed to get upload URL",
+        title: "Too many files",
+        description: `You can only upload up to 25 files total. You currently have ${uploadedFiles.length} files.`,
         variant: "destructive",
       });
-      throw error;
+      return;
     }
-  };
 
-  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    const successful = result.successful || [];
-    if (successful.length > 0) {
-      const newUploadedFiles: UploadedFile[] = successful.map((file) => ({
-        file: file.data as File,
-        url: file.uploadURL || "",
-      }));
+    // Validate file types and sizes
+    const validFiles: File[] = [];
+    const invalidFiles: string[] = [];
+
+    files.forEach((file) => {
+      const isValidImage = file.type.startsWith('image/');
+      const isValidVideo = file.type.startsWith('video/');
       
+      if (isValidImage) {
+        if (file.size <= 10 * 1024 * 1024) { // 10MB for images
+          validFiles.push(file);
+        } else {
+          invalidFiles.push(`${file.name} (image too large - max 10MB)`);
+        }
+      } else if (isValidVideo) {
+        if (file.size <= 50 * 1024 * 1024) { // 50MB for videos
+          validFiles.push(file);
+        } else {
+          invalidFiles.push(`${file.name} (video too large - max 50MB)`);
+        }
+      } else {
+        invalidFiles.push(`${file.name} (unsupported format)`);
+      }
+    });
+
+    if (invalidFiles.length > 0) {
+      toast({
+        title: "Some files couldn't be uploaded",
+        description: invalidFiles.join(', '),
+        variant: "destructive",
+      });
+    }
+
+    if (validFiles.length === 0) return;
+
+    // Upload files to cloud storage
+    const newUploadedFiles: UploadedFile[] = [];
+    
+    for (const file of validFiles) {
+      try {
+        // Get upload URL
+        const response = await apiRequest("POST", "/api/upload-url");
+        const data = await response.json();
+        
+        // Upload file to cloud
+        const uploadResponse = await fetch(data.uploadURL, {
+          method: 'PUT',
+          body: file,
+          headers: {
+            'Content-Type': file.type,
+          },
+        });
+
+        if (uploadResponse.ok) {
+          newUploadedFiles.push({
+            file,
+            url: data.uploadURL.split('?')[0], // Remove query params to get clean URL
+          });
+        }
+      } catch (error) {
+        console.error('Upload failed for file:', file.name, error);
+        toast({
+          title: "Upload failed",
+          description: `Failed to upload ${file.name}`,
+          variant: "destructive",
+        });
+      }
+    }
+
+    if (newUploadedFiles.length > 0) {
       const allUploadedFiles = [...uploadedFiles, ...newUploadedFiles];
       setUploadedFiles(allUploadedFiles);
       onPhotosChange(allUploadedFiles.map(uf => uf.file));
@@ -61,9 +119,12 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
       
       toast({
         title: "Upload successful",
-        description: `${successful.length} file(s) uploaded to cloud storage`,
+        description: `${newUploadedFiles.length} file(s) uploaded to cloud storage`,
       });
     }
+
+    // Reset the input
+    event.target.value = '';
   };
 
   return (
@@ -78,16 +139,23 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
 
         <div className="flex justify-center">
           <div className="text-center">
-            <ObjectUploader
-              maxNumberOfFiles={25 - uploadedFiles.length}
-              maxFileSize={50 * 1024 * 1024} // 50MB for videos
-              onGetUploadParameters={handleGetUploadParameters}
-              onComplete={handleUploadComplete}
-              buttonClassName="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
+            <input
+              type="file"
+              multiple
+              accept="image/*,video/*"
+              onChange={handleFileUpload}
+              className="hidden"
+              id="file-upload"
+              data-testid="file-input"
+            />
+            <Button
+              onClick={() => document.getElementById('file-upload')?.click()}
+              className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
+              data-testid="button-upload"
             >
               <Upload className="mr-2 h-5 w-5" />
               {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/25)`}
-            </ObjectUploader>
+            </Button>
             <p className="text-sm text-gray-500 mt-4">
               Maximum 25 files • JPG, PNG, HEIC, MP4, MOV • Photos up to 10MB, Videos up to 50MB & 30 seconds
             </p>
