@@ -20,6 +20,7 @@ interface UploadedFile {
 export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: PhotoUploadProps) {
   const { toast } = useToast();
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const removePhoto = (index: number) => {
     const newUploadedFiles = uploadedFiles.filter((_, i) => i !== index);
@@ -77,6 +78,8 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
 
     if (validFiles.length === 0) return;
 
+    setIsUploading(true);
+
     // Upload files to cloud storage
     const newUploadedFiles: UploadedFile[] = [];
     
@@ -110,6 +113,8 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
         });
       }
     }
+
+    setIsUploading(false);
 
     if (newUploadedFiles.length > 0) {
       const allUploadedFiles = [...uploadedFiles, ...newUploadedFiles];
@@ -152,9 +157,19 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
               onClick={() => document.getElementById('file-upload')?.click()}
               className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
               data-testid="button-upload"
+              disabled={isUploading}
             >
-              <Upload className="mr-2 h-5 w-5" />
-              {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/25)`}
+              {isUploading ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-5 w-5" />
+                  {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/25)`}
+                </>
+              )}
             </Button>
             <p className="text-sm text-gray-500 mt-4">
               Maximum 25 files • JPG, PNG, HEIC, MP4, MOV • Photos up to 10MB, Videos up to 50MB & 30 seconds
