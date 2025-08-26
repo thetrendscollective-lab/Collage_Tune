@@ -4,8 +4,8 @@ export default function ProcessSteps() {
   const steps = [
     {
       icon: Upload,
-      title: "1. Upload Photos",
-      description: "Upload up to 25 of your favorite photos that tell your story",
+      title: "1. Upload Media",
+      description: "Upload up to 25 photos and videos (up to 30 seconds each) that tell your story",
       color: "bg-primary"
     },
     {

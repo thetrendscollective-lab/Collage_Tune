@@ -179,7 +179,7 @@ export default function Checkout() {
                   <span className="font-medium">{order.customerEmail}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Photos:</span>
+                  <span>Files:</span>
                   <span className="font-medium">{order.photoUrls.length} uploaded</span>
                 </div>
                 {order.theme && (

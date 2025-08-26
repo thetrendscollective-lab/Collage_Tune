@@ -151,7 +151,7 @@ export default function OrderStatus() {
                 <h3 className="font-semibold text-gray-900 mb-3">Order Information</h3>
                 <div className="space-y-2 text-gray-600">
                   <div>
-                    <span className="font-medium">Photos Uploaded:</span> {order.photoUrls.length}
+                    <span className="font-medium">Files Uploaded:</span> {order.photoUrls.length}
                   </div>
                   {order.theme && (
                     <div>

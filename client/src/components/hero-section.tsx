@@ -24,7 +24,7 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
               <span className="text-accent">Personalized Song</span>
             </h3>
             <p className="text-xl text-gray-100 mb-8 leading-relaxed">
-              Upload up to 25 photos and our talented musicians will create a custom song with a beautiful video montage of your memories.
+              Upload up to 25 photos and videos (up to 30 seconds each) and our talented musicians will create a custom song with a beautiful video montage of your memories.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button 

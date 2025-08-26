@@ -81,8 +81,8 @@ export default function OrderForm({ photos }: OrderFormProps) {
   const onSubmit = (data: FormData) => {
     if (photos.length === 0) {
       toast({
-        title: "No photos uploaded",
-        description: "Please upload at least one photo before placing your order.",
+        title: "No files uploaded",
+        description: "Please upload at least one photo or video before placing your order.",
         variant: "destructive",
       });
       return;
@@ -211,8 +211,8 @@ export default function OrderForm({ photos }: OrderFormProps) {
                       <span>Included</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Photos to be used</span>
-                      <span className="font-medium">{photos.length} photos</span>
+                      <span>Files to be used</span>
+                      <span className="font-medium">{photos.length} files</span>
                     </div>
                     <hr className="my-3" />
                     <div className="flex justify-between text-lg font-semibold text-gray-900">
