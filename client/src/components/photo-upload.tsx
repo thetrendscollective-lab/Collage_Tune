@@ -130,45 +130,22 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
           </p>
         </div>
 
-        <div
-          {...getRootProps()}
-          className={`bg-gray-50 border-2 border-dashed rounded-2xl p-8 lg:p-12 text-center transition-colors cursor-pointer ${
-            isDragActive || isDragOver
-              ? 'border-primary bg-primary/5'
-              : 'border-gray-300 hover:border-primary hover:bg-primary/5'
-          }`}
-          data-testid="dropzone-upload"
-        >
-          <input {...getInputProps()} />
-          <div className="max-w-md mx-auto">
-            <Upload className="h-16 w-16 text-gray-400 mx-auto mb-6" />
-            <h4 className="text-2xl font-semibold text-gray-900 mb-4">
-              {isDragActive ? 'Drop your files here' : 'Drop your photos & videos here'}
-            </h4>
-            <p className="text-gray-600 mb-6">or click to browse your files</p>
-            <Button 
-              className="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-semibold"
-              data-testid="button-choose-photos"
+        <div className="flex justify-center">
+          <div className="text-center">
+            <ObjectUploader
+              maxNumberOfFiles={25 - uploadedFiles.length}
+              maxFileSize={50 * 1024 * 1024} // 50MB for videos
+              onGetUploadParameters={handleGetUploadParameters}
+              onComplete={handleUploadComplete}
+              buttonClassName="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
             >
-              Choose Photos & Videos
-            </Button>
+              <Upload className="mr-2 h-5 w-5" />
+              {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/25)`}
+            </ObjectUploader>
             <p className="text-sm text-gray-500 mt-4">
               Maximum 25 files • JPG, PNG, HEIC, MP4, MOV • Photos up to 10MB, Videos up to 50MB & 30 seconds
             </p>
           </div>
-        </div>
-
-        <div className="mt-8 flex justify-center">
-          <ObjectUploader
-            maxNumberOfFiles={25 - uploadedFiles.length}
-            maxFileSize={50 * 1024 * 1024} // 50MB for videos
-            onGetUploadParameters={handleGetUploadParameters}
-            onComplete={handleUploadComplete}
-            buttonClassName="bg-accent hover:bg-accent/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
-          >
-            <Plus className="mr-2 h-5 w-5" />
-            Upload More Files ({uploadedFiles.length}/25)
-          </ObjectUploader>
         </div>
 
         {uploadedFiles.length > 0 && (
