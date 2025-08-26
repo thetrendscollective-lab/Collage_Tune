@@ -1,17 +1,27 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { Upload, X, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Image as ImageIcon, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { ObjectUploader } from "./ObjectUploader";
+import { apiRequest } from "@/lib/queryClient";
+import type { UploadResult } from "@uppy/core";
 
 interface PhotoUploadProps {
   photos: File[];
   onPhotosChange: (photos: File[]) => void;
+  onUrlsChange?: (urls: string[]) => void;
 }
 
-export default function PhotoUpload({ photos, onPhotosChange }: PhotoUploadProps) {
+interface UploadedFile {
+  file: File;
+  url: string;
+}
+
+export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: PhotoUploadProps) {
   const { toast } = useToast();
   const [isDragOver, setIsDragOver] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -66,8 +76,48 @@ export default function PhotoUpload({ photos, onPhotosChange }: PhotoUploadProps
   });
 
   const removePhoto = (index: number) => {
-    const newPhotos = photos.filter((_, i) => i !== index);
-    onPhotosChange(newPhotos);
+    const newUploadedFiles = uploadedFiles.filter((_, i) => i !== index);
+    setUploadedFiles(newUploadedFiles);
+    onPhotosChange(newUploadedFiles.map(uf => uf.file));
+    onUrlsChange?.(newUploadedFiles.map(uf => uf.url));
+  };
+
+  const handleGetUploadParameters = async () => {
+    try {
+      const response = await apiRequest("POST", "/api/upload-url");
+      const data = await response.json();
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to get upload URL",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    const successful = result.successful;
+    if (successful.length > 0) {
+      const newUploadedFiles: UploadedFile[] = successful.map((file) => ({
+        file: file.data as File,
+        url: file.uploadURL || "",
+      }));
+      
+      const allUploadedFiles = [...uploadedFiles, ...newUploadedFiles];
+      setUploadedFiles(allUploadedFiles);
+      onPhotosChange(allUploadedFiles.map(uf => uf.file));
+      onUrlsChange?.(allUploadedFiles.map(uf => uf.url));
+      
+      toast({
+        title: "Upload successful",
+        description: `${successful.length} file(s) uploaded to cloud storage`,
+      });
+    }
   };
 
   return (
@@ -108,27 +158,43 @@ export default function PhotoUpload({ photos, onPhotosChange }: PhotoUploadProps
           </div>
         </div>
 
-        {photos.length > 0 && (
+        <div className="mt-8 flex justify-center">
+          <ObjectUploader
+            maxNumberOfFiles={25 - uploadedFiles.length}
+            maxFileSize={50 * 1024 * 1024} // 50MB for videos
+            onGetUploadParameters={handleGetUploadParameters}
+            onComplete={handleUploadComplete}
+            buttonClassName="bg-accent hover:bg-accent/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
+          >
+            <Plus className="mr-2 h-5 w-5" />
+            Upload More Files ({uploadedFiles.length}/25)
+          </ObjectUploader>
+        </div>
+
+        {uploadedFiles.length > 0 && (
           <div className="mt-8">
             <h5 className="text-lg font-semibold text-gray-900 mb-4">
-              Uploaded Files ({photos.length} of 25)
+              Uploaded Files ({uploadedFiles.length} of 25)
             </h5>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
-              {photos.map((photo, index) => (
+              {uploadedFiles.map((uploadedFile, index) => (
                 <div key={index} className="relative group" data-testid={`photo-preview-${index}`}>
-                  {photo.type.startsWith('video/') ? (
+                  {uploadedFile.file.type.startsWith('video/') ? (
                     <video
-                      src={URL.createObjectURL(photo)}
+                      src={URL.createObjectURL(uploadedFile.file)}
                       className="w-full h-24 object-cover rounded-lg shadow-sm"
                       muted
                     />
                   ) : (
                     <img
-                      src={URL.createObjectURL(photo)}
+                      src={URL.createObjectURL(uploadedFile.file)}
                       alt={`Uploaded file ${index + 1}`}
                       className="w-full h-24 object-cover rounded-lg shadow-sm"
                     />
                   )}
+                  <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-2 py-1 rounded">
+                    ✓ Stored
+                  </div>
                   <Button
                     onClick={(e) => {
                       e.stopPropagation();

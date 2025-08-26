@@ -25,9 +25,10 @@ type FormData = z.infer<typeof formSchema>;
 
 interface OrderFormProps {
   photos: File[];
+  photoUrls?: string[];
 }
 
-export default function OrderForm({ photos }: OrderFormProps) {
+export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -43,17 +44,6 @@ export default function OrderForm({ photos }: OrderFormProps) {
 
   const createOrderMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      // Convert photos to base64 URLs for storage (in a real app, you'd upload to cloud storage)
-      const photoUrls = await Promise.all(
-        photos.map(async (photo) => {
-          return new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.readAsDataURL(photo);
-          });
-        })
-      );
-
       const response = await apiRequest("POST", "/api/orders", {
         ...data,
         photoUrls,

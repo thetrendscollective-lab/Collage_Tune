@@ -9,6 +9,7 @@ import Footer from "@/components/footer";
 
 export default function Home() {
   const [photos, setPhotos] = useState<File[]>([]);
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const uploadSectionRef = useRef<HTMLDivElement>(null);
 
   const scrollToUpload = () => {
@@ -22,11 +23,11 @@ export default function Home() {
       <Header />
       <HeroSection onScrollToUpload={scrollToUpload} />
       <div ref={uploadSectionRef}>
-        <PhotoUpload photos={photos} onPhotosChange={setPhotos} />
+        <PhotoUpload photos={photos} onPhotosChange={setPhotos} onUrlsChange={setPhotoUrls} />
       </div>
       <ProcessSteps />
       <ExamplesGallery />
-      <OrderForm photos={photos} />
+      <OrderForm photos={photos} photoUrls={photoUrls} />
       <Footer />
     </div>
   );

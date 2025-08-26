@@ -3,12 +3,25 @@ import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
+import { ObjectStorageService } from "./objectStorage";
 
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2023-10-16",
 }) : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Get upload URL for file uploads
+  app.post("/api/upload-url", async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error: any) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Error getting upload URL: " + error.message });
+    }
+  });
+
   // Create a new order
   app.post("/api/orders", async (req, res) => {
     try {
