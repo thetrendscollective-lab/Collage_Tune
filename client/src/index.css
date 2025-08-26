@@ -99,6 +99,34 @@
   --shadow-2xl: 0px 2px 0px 0px hsl(238.7 83.5% 66.7% / 0.00);
 }
 
+/* Basic Uppy styles */
+.uppy-Root {
+  position: relative;
+}
+
+.uppy-DashboardModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uppy-Dashboard {
+  background: white;
+  border-radius: 8px;
+  max-width: 750px;
+  max-height: 550px;
+  width: 90vw;
+  height: 90vh;
+  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
+}
+
 @layer base {
   * {
     @apply border-border;

@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-import { useDropzone } from "react-dropzone";
 import { Upload, X, Image as ImageIcon, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -20,60 +19,7 @@ interface UploadedFile {
 
 export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: PhotoUploadProps) {
   const { toast } = useToast();
-  const [isDragOver, setIsDragOver] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      setIsDragOver(false);
-      
-      const newPhotos = [...photos, ...acceptedFiles];
-      
-      if (newPhotos.length > 25) {
-        toast({
-          title: "Too many files",
-          description: "You can upload a maximum of 25 photos and videos",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // Validate file sizes
-      const oversizedFiles = acceptedFiles.filter(file => {
-        const isVideo = file.type.startsWith('video/');
-        const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024; // 50MB for videos, 10MB for photos
-        return file.size > maxSize;
-      });
-      if (oversizedFiles.length > 0) {
-        toast({
-          title: "File too large",
-          description: "Photos must be under 10MB, videos must be under 50MB",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      onPhotosChange(newPhotos);
-      
-      toast({
-        title: "Files uploaded",
-        description: `${acceptedFiles.length} file(s) added successfully`,
-      });
-    },
-    [photos, onPhotosChange, toast]
-  );
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    onDragEnter: () => setIsDragOver(true),
-    onDragLeave: () => setIsDragOver(false),
-    accept: {
-      'image/*': ['.jpeg', '.jpg', '.png', '.heic'],
-      'video/*': ['.mp4', '.mov', '.avi', '.wmv', '.mkv']
-    },
-    maxFiles: 25 - photos.length,
-    maxSize: 50 * 1024 * 1024, // 50MB for videos
-  });
 
   const removePhoto = (index: number) => {
     const newUploadedFiles = uploadedFiles.filter((_, i) => i !== index);
@@ -101,7 +47,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    const successful = result.successful;
+    const successful = result.successful || [];
     if (successful.length > 0) {
       const newUploadedFiles: UploadedFile[] = successful.map((file) => ({
         file: file.data as File,
