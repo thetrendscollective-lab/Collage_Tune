@@ -48,7 +48,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
         ...data,
         photoUrls,
         status: "pending",
-        amount: 15000, // $150.00 in cents
+        amount: 4999, // $49.99 in cents
       });
       return response.json();
     },
@@ -90,7 +90,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
               <h3 className="text-3xl font-bold text-gray-900 mb-4">Create Your Personalized Song</h3>
               <div className="inline-flex items-center bg-accent/10 text-accent px-6 py-3 rounded-full text-lg font-semibold">
                 <Tag className="mr-2 h-5 w-5" />
-                Only $150
+                Only $49.99
               </div>
             </div>
 
@@ -190,7 +190,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   <div className="space-y-2 text-gray-600">
                     <div className="flex justify-between">
                       <span>Personalized Song Creation</span>
-                      <span>$150.00</span>
+                      <span>$49.99</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Custom Video Montage</span>
@@ -207,7 +207,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                     <hr className="my-3" />
                     <div className="flex justify-between text-lg font-semibold text-gray-900">
                       <span>Total</span>
-                      <span>$150.00</span>
+                      <span>$49.99</span>
                     </div>
                   </div>
                 </div>
@@ -220,7 +220,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                     data-testid="button-create-order"
                   >
                     <CreditCard className="mr-2 h-5 w-5" />
-                    {createOrderMutation.isPending ? "Creating Order..." : "Pay $150 & Start Creation"}
+                    {createOrderMutation.isPending ? "Creating Order..." : "Pay $49.99 & Start Creation"}
                   </Button>
                   <p className="text-sm text-gray-500 mt-4">
                     Secure payment powered by Stripe • 7-14 day delivery
