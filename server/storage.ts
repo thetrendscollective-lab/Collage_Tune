@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 export interface IStorage {
   getOrder(id: string): Promise<Order | undefined>;
   getOrderByEmail(email: string): Promise<Order[]>;
+  getAllOrders(): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrder(id: string, updates: Partial<Order>): Promise<Order | undefined>;
   updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
@@ -24,6 +25,12 @@ export class MemStorage implements IStorage {
   async getOrderByEmail(email: string): Promise<Order[]> {
     return Array.from(this.orders.values()).filter(
       (order) => order.customerEmail === email,
+    );
+  }
+
+  async getAllOrders(): Promise<Order[]> {
+    return Array.from(this.orders.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 

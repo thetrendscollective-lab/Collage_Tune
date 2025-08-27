@@ -56,6 +56,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to get all orders
+  app.get("/api/admin/orders", async (req, res) => {
+    try {
+      const orders = await storage.getAllOrders();
+      res.json(orders);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching all orders: " + error.message });
+    }
+  });
+
   // Create Stripe payment intent
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
