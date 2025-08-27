@@ -32,7 +32,7 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
                 className="bg-accent hover:bg-accent/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg"
                 data-testid="button-start-creating"
               >
-                Start Creating - $49.99
+                Start Creating - $104.99
               </Button>
               <Button 
                 variant="outline"
