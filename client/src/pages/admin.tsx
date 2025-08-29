@@ -172,20 +172,31 @@ export default function Admin() {
                     </h4>
                     {selectedOrder.photoUrls && selectedOrder.photoUrls.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto">
-                        {selectedOrder.photoUrls.map((url, index) => (
-                          <div key={index} className="relative group">
-                            <img
-                              src={url}
-                              alt={`Upload ${index + 1}`}
-                              className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
-                              onClick={() => window.open(url, '_blank')}
-                              data-testid={`photo-${index}`}
-                            />
-                            <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 rounded transition-all flex items-center justify-center">
-                              <ExternalLink className="w-4 h-4 text-white opacity-0 group-hover:opacity-100" />
+                        {selectedOrder.photoUrls.map((url, index) => {
+                          // Convert Google Cloud Storage URL to our proxy URL
+                          const imageUrl = url.startsWith('https://storage.googleapis.com/') 
+                            ? `/api/images/${url.replace('https://storage.googleapis.com/', '')}`
+                            : url;
+                          
+                          return (
+                            <div key={index} className="relative group">
+                              <img
+                                src={imageUrl}
+                                alt={`Upload ${index + 1}`}
+                                className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
+                                onClick={() => window.open(imageUrl, '_blank')}
+                                data-testid={`photo-${index}`}
+                                onError={(e) => {
+                                  console.error('Failed to load image:', imageUrl);
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 rounded transition-all flex items-center justify-center">
+                                <ExternalLink className="w-4 h-4 text-white opacity-0 group-hover:opacity-100" />
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className="text-gray-500 text-sm">No files uploaded</p>

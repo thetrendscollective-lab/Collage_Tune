@@ -66,6 +66,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve uploaded images from cloud storage
+  app.get("/api/images/*", async (req, res) => {
+    try {
+      const imagePath = req.params[0]; // Get the path after /api/images/
+      
+      // Simply proxy the request to Google Cloud Storage
+      const googleCloudUrl = `https://storage.googleapis.com/${imagePath}`;
+      
+      const response = await fetch(googleCloudUrl);
+      if (!response.ok) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+
+      // Copy headers and stream the response
+      response.headers.forEach((value, key) => {
+        res.setHeader(key, value);
+      });
+      
+      response.body?.pipe(res);
+    } catch (error: any) {
+      console.error("Error serving image:", error);
+      res.status(500).json({ message: "Error serving image: " + error.message });
+    }
+  });
+
   // Create Stripe payment intent
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
