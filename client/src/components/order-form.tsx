@@ -69,21 +69,16 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
   });
 
   const onSubmit = (data: FormData) => {
-    console.log("Form submission - Photos:", photos.length, "URLs:", photoUrls.length);
-    console.log("Submitting order with data:", data);
-    
-    // Force submit even without photos for beta testing
-    const orderData = {
-      customerName: data.customerName,
-      customerEmail: data.customerEmail,
-      theme: data.theme,
-      message: data.message,
-      photoUrls: photoUrls.length > 0 ? photoUrls : ["placeholder-photo.jpg"],
-      status: "pending" as const,
-      amount: 10499
-    };
-    
-    createOrderMutation.mutate(orderData);
+    if (photos.length === 0) {
+      toast({
+        title: "No files uploaded",
+        description: "Please upload at least one photo or video before placing your order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createOrderMutation.mutate(data);
   };
 
   return (
@@ -225,7 +220,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   </div>
                 </div>
 
-                <div className="text-center space-y-4">
+                <div className="text-center">
                   <Button 
                     type="submit" 
                     className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg w-full md:w-auto"
@@ -234,28 +229,6 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   >
                     <CreditCard className="mr-2 h-5 w-5" />
                     {createOrderMutation.isPending ? "Creating Order..." : "Pay $104.99 & Start Creation"}
-                  </Button>
-                  
-                  <Button 
-                    type="button"
-                    onClick={() => {
-                      console.log("DEBUG: Direct button clicked");
-                      const testData = {
-                        customerName: form.getValues('customerName') || "Test User",
-                        customerEmail: form.getValues('customerEmail') || "test@example.com",
-                        theme: "test",
-                        message: "Debug test order",
-                        photoUrls: ["debug-photo.jpg"],
-                        status: "pending" as const,
-                        amount: 10499
-                      };
-                      console.log("DEBUG: Submitting test data:", testData);
-                      createOrderMutation.mutate(testData);
-                    }}
-                    className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl text-sm font-semibold w-full md:w-auto"
-                    data-testid="button-debug-order"
-                  >
-                    🐛 DEBUG: Force Create Order (Bypass Form)
                   </Button>
                   <p className="text-sm text-gray-500 mt-4">
                     Secure payment powered by Stripe • 2-4 business days delivery
