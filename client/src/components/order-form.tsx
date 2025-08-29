@@ -231,7 +231,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                     {createOrderMutation.isPending ? "Creating Order..." : "Pay $104.99 & Start Creation"}
                   </Button>
                   <p className="text-sm text-gray-500 mt-4">
-                    Secure payment powered by Stripe • 7-14 day delivery
+                    Secure payment powered by Stripe • 2-4 business days delivery
                   </p>
                 </div>
               </form>

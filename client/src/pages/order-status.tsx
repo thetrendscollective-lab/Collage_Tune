@@ -77,7 +77,7 @@ export default function OrderStatus() {
             <CheckCircle className="h-16 w-16 mx-auto mb-4" data-testid="icon-order-confirmed" />
             <h1 className="text-3xl font-bold mb-4">Order Confirmed!</h1>
             <p className="text-xl opacity-90">
-              Order #{order.id.slice(0, 8).toUpperCase()} • Estimated delivery: 7-14 days
+              Order #{order.id.slice(0, 8).toUpperCase()} • Estimated delivery: 2-4 business days
             </p>
           </div>
 
