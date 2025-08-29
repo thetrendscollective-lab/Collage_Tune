@@ -69,16 +69,18 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
   });
 
   const onSubmit = (data: FormData) => {
-    if (photos.length === 0 && photoUrls.length === 0) {
-      toast({
-        title: "No files uploaded",
-        description: "Please upload at least one photo or video before placing your order.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // Temporary: Skip photo validation for beta testing
+    // if (photos.length === 0 && photoUrls.length === 0) {
+    //   toast({
+    //     title: "No files uploaded",
+    //     description: "Please upload at least one photo or video before placing your order.",
+    //     variant: "destructive",
+    //   });
+    //   return;
+    // }
 
     console.log("Form submission - Photos:", photos.length, "URLs:", photoUrls.length);
+    console.log("Submitting order with data:", data);
     createOrderMutation.mutate(data);
   };
 
