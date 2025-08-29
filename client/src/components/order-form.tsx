@@ -73,10 +73,17 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
     console.log("Submitting order with data:", data);
     
     // Force submit even without photos for beta testing
-    createOrderMutation.mutate({
-      ...data,
-      photoUrls: photoUrls.length > 0 ? photoUrls : ["placeholder-photo.jpg"] // Add placeholder if no photos
-    });
+    const orderData = {
+      customerName: data.customerName,
+      customerEmail: data.customerEmail,
+      theme: data.theme,
+      message: data.message,
+      photoUrls: photoUrls.length > 0 ? photoUrls : ["placeholder-photo.jpg"],
+      status: "pending" as const,
+      amount: 10499
+    };
+    
+    createOrderMutation.mutate(orderData);
   };
 
   return (
