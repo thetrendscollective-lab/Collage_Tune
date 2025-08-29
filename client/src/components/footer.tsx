@@ -99,8 +99,21 @@ export default function Footer() {
           </div>
         </div>
         
-        <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-          <p data-testid="copyright">&copy; 2024 CollageTune, A Trends Collective Company. All rights reserved.</p>
+        <div className="border-t border-gray-700 mt-8 pt-8">
+          <div className="grid md:grid-cols-2 gap-8 text-gray-400">
+            <div>
+              <h5 className="font-semibold mb-4 text-white">Contact</h5>
+              <div className="space-y-2">
+                <p className="font-medium">The Trends Collective LLC</p>
+                <p>1850 Gateway Blvd. Suite 200</p>
+                <p>Concord, CA 94520</p>
+                <p>Phone: 925-331-8872</p>
+              </div>
+            </div>
+            <div className="text-center md:text-right">
+              <p data-testid="copyright">&copy; 2024 CollageTune, A Trends Collective Company. All rights reserved.</p>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
