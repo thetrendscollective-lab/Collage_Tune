@@ -29,8 +29,8 @@ export default function Admin() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return format(new Date(dateString), "MMM dd, yyyy 'at' h:mm a");
+  const formatDate = (date: string | Date) => {
+    return format(new Date(date), "MMM dd, yyyy 'at' h:mm a");
   };
 
   if (isLoading) {
@@ -103,7 +103,7 @@ export default function Admin() {
                     <div className="flex items-center justify-between text-sm text-gray-500">
                       <div className="flex items-center">
                         <Calendar className="w-4 h-4 mr-1" />
-                        {formatDate(order.createdAt)}
+                        {order.createdAt ? formatDate(order.createdAt) : 'N/A'}
                       </div>
                       <div className="flex items-center">
                         <FileImage className="w-4 h-4 mr-1" />
@@ -142,8 +142,7 @@ export default function Admin() {
                     <div className="bg-gray-50 p-4 rounded-lg space-y-2">
                       <p><span className="font-medium">Name:</span> {selectedOrder.customerName}</p>
                       <p><span className="font-medium">Email:</span> {selectedOrder.customerEmail}</p>
-                      <p><span className="font-medium">Phone:</span> {selectedOrder.customerPhone}</p>
-                      <p><span className="font-medium">Order Date:</span> {formatDate(selectedOrder.createdAt)}</p>
+                      <p><span className="font-medium">Order Date:</span> {selectedOrder.createdAt ? formatDate(selectedOrder.createdAt) : 'N/A'}</p>
                       <p><span className="font-medium">Amount:</span> ${(selectedOrder.amount / 100).toFixed(2)}</p>
                     </div>
                   </div>
@@ -155,10 +154,10 @@ export default function Admin() {
                       {selectedOrder.theme && (
                         <p><span className="font-medium">Theme:</span> {selectedOrder.theme}</p>
                       )}
-                      {selectedOrder.specialInstructions && (
+                      {selectedOrder.message && (
                         <div>
-                          <span className="font-medium">Special Instructions:</span>
-                          <p className="mt-1 text-sm bg-white p-2 rounded border">{selectedOrder.specialInstructions}</p>
+                          <span className="font-medium">Message:</span>
+                          <p className="mt-1 text-sm bg-white p-2 rounded border">{selectedOrder.message}</p>
                         </div>
                       )}
                     </div>
