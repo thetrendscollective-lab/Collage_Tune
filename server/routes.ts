@@ -70,21 +70,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/images/*", async (req, res) => {
     try {
       const imagePath = req.params[0]; // Get the path after /api/images/
+      const objectStorageService = new ObjectStorageService();
       
-      // Simply proxy the request to Google Cloud Storage
-      const googleCloudUrl = `https://storage.googleapis.com/${imagePath}`;
+      // Parse the path to get bucket and object name
+      const fullPath = `/${imagePath}`;
+      const pathParts = fullPath.split("/");
+      if (pathParts.length < 3) {
+        return res.status(400).json({ message: "Invalid image path" });
+      }
+
+      const bucketName = pathParts[1];
+      const objectName = pathParts.slice(2).join("/");
       
-      const response = await fetch(googleCloudUrl);
-      if (!response.ok) {
+      // Get the file from cloud storage
+      const { objectStorageClient } = await import("./objectStorage");
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+
+      // Check if file exists
+      const [exists] = await file.exists();
+      if (!exists) {
         return res.status(404).json({ message: "Image not found" });
       }
 
-      // Copy headers and stream the response
-      response.headers.forEach((value, key) => {
-        res.setHeader(key, value);
-      });
-      
-      response.body?.pipe(res);
+      // Stream the file directly
+      await objectStorageService.downloadObject(file, res);
     } catch (error: any) {
       console.error("Error serving image:", error);
       res.status(500).json({ message: "Error serving image: " + error.message });
