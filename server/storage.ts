@@ -30,7 +30,15 @@ export class DatabaseStorage implements IStorage {
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
     const [order] = await db
       .insert(orders)
-      .values(insertOrder)
+      .values({
+        customerName: insertOrder.customerName,
+        customerEmail: insertOrder.customerEmail,
+        theme: insertOrder.theme || null,
+        message: insertOrder.message || null,
+        photoUrls: insertOrder.photoUrls || [],
+        status: insertOrder.status || "pending",
+        amount: insertOrder.amount || 10499,
+      })
       .returning();
     return order;
   }
