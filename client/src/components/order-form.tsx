@@ -69,7 +69,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
   });
 
   const onSubmit = (data: FormData) => {
-    if (photos.length === 0) {
+    if (photos.length === 0 && photoUrls.length === 0) {
       toast({
         title: "No files uploaded",
         description: "Please upload at least one photo or video before placing your order.",
@@ -78,6 +78,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       return;
     }
 
+    console.log("Form submission - Photos:", photos.length, "URLs:", photoUrls.length);
     createOrderMutation.mutate(data);
   };
 
