@@ -85,9 +85,18 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
     
     for (const file of validFiles) {
       try {
+        console.log('Starting upload for file:', file.name);
+        
         // Get upload URL
         const response = await apiRequest("POST", "/api/upload-url");
+        console.log('Upload URL response status:', response.status);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to get upload URL: ${response.status}`);
+        }
+        
         const data = await response.json();
+        console.log('Got upload URL data:', data);
         
         // Upload file to cloud
         const uploadResponse = await fetch(data.uploadURL, {
@@ -97,18 +106,23 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
             'Content-Type': file.type,
           },
         });
+        
+        console.log('Upload response status:', uploadResponse.status);
 
         if (uploadResponse.ok) {
+          console.log('Upload successful for:', file.name);
           newUploadedFiles.push({
             file,
             url: data.uploadURL.split('?')[0], // Remove query params to get clean URL
           });
+        } else {
+          throw new Error(`Upload failed with status: ${uploadResponse.status}`);
         }
       } catch (error) {
         console.error('Upload failed for file:', file.name, error);
         toast({
           title: "Upload failed",
-          description: `Failed to upload ${file.name}`,
+          description: `Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`,
           variant: "destructive",
         });
       }
