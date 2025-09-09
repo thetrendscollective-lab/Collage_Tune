@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
-import cameraNotesImage from "@assets/generated_images/Camera_with_flowing_music_notes_c30e7b01.png";
+import cameraNotesImage from "@assets/generated_images/Camera_with_music_notes_transparent_1f352897.png";
 
 interface HeroSectionProps {
   onScrollToUpload: () => void;
