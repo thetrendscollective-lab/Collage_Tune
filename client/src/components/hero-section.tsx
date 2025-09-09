@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
+import cameraNotesImage from "@assets/generated_images/Camera_with_flowing_music_notes_c30e7b01.png";
 
 interface HeroSectionProps {
   onScrollToUpload: () => void;
@@ -15,6 +16,13 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
               <span className="inline-block bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
                 Turn Moments into Melodies
               </span>
+            </div>
+            <div className="flex justify-center mb-6">
+              <img 
+                src={cameraNotesImage} 
+                alt="Camera with music notes flowing out" 
+                className="w-64 h-auto opacity-90"
+              />
             </div>
             <h2 className="text-4xl lg:text-6xl font-bold leading-tight mb-4">
               <span className="text-white italic">If your pictures could sing...</span>
