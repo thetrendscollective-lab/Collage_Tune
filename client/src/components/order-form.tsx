@@ -116,7 +116,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
           <CardContent className="p-8 lg:p-12">
             <div className="text-center mb-8">
               <h3 className="text-3xl font-bold text-gray-900 mb-4">Create Your Personalized Song</h3>
-              <div className="inline-flex items-center bg-accent/10 text-accent px-6 py-3 rounded-full text-lg font-semibold">
+              <div className="inline-flex items-center bg-primary/10 text-primary px-6 py-3 rounded-full text-lg font-semibold">
                 <Tag className="mr-2 h-5 w-5" />
                 🎉 Launch Special: $99.99 (33% off $150.00)
               </div>

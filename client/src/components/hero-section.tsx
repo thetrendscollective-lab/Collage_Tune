@@ -12,7 +12,7 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
         <div className="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
           <div className="mb-8 lg:mb-0">
             <div className="mb-4">
-              <span className="inline-block bg-accent/20 text-accent px-4 py-2 rounded-full text-sm font-medium mb-4">
+              <span className="inline-block bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
                 Turn Moments into Melodies
               </span>
             </div>
