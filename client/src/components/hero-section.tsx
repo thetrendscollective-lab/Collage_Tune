@@ -33,12 +33,6 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
               alt="Creative workspace with music equipment" 
               className="rounded-2xl shadow-2xl w-full h-auto"
             />
-            <div className="absolute -bottom-4 -left-4 bg-white rounded-xl p-4 shadow-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-gray-900 font-medium">Creating your song...</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
