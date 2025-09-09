@@ -79,12 +79,23 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       return result;
     },
     onSuccess: (data) => {
+      console.log('About to redirect to:', data.url);
       toast({
         title: "Redirecting to checkout...",
         description: "Taking you to secure payment",
       });
       // Redirect to Stripe checkout
-      window.location.href = data.url;
+      if (data.url) {
+        console.log('Executing redirect now...');
+        window.location.href = data.url;
+      } else {
+        console.error('No URL in response data:', data);
+        toast({
+          title: "Error",
+          description: "No checkout URL received from server",
+          variant: "destructive",
+        });
+      }
     },
     onError: (error) => {
       console.error("Failed to create checkout session", error);
