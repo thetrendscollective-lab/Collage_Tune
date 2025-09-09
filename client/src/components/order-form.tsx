@@ -42,27 +42,35 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
     },
   });
 
-  const createOrderMutation = useMutation({
+  const createCheckoutMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const response = await apiRequest("POST", "/api/orders", {
-        ...data,
-        photoUrls,
-        status: "pending",
-        amount: 10499, // $104.99 in cents
+      const response = await fetch(`${import.meta.env.VITE_API_BASE}/api/checkout/session`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...data,
+          photoUrls,
+          amount: 10499, // $104.99 in cents
+        }),
       });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     },
-    onSuccess: (order) => {
+    onSuccess: (data) => {
       toast({
-        title: "Order Created",
-        description: "Redirecting to checkout...",
+        title: "Redirecting to checkout...",
+        description: "Taking you to secure payment",
       });
-      setLocation(`/checkout/${order.id}`);
+      // Redirect to Stripe checkout
+      window.location.href = data.url;
     },
     onError: (error) => {
+      console.error("Failed to create checkout session", error);
       toast({
         title: "Error",
-        description: "Failed to create order. Please try again.",
+        description: "Failed to start checkout. Please try again.",
         variant: "destructive",
       });
     },
@@ -78,7 +86,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       return;
     }
 
-    createOrderMutation.mutate(data);
+    createCheckoutMutation.mutate(data);
   };
 
   return (
@@ -224,11 +232,11 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   <Button 
                     type="submit" 
                     className="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg w-full md:w-auto"
-                    disabled={createOrderMutation.isPending}
+                    disabled={createCheckoutMutation.isPending}
                     data-testid="button-create-order"
                   >
                     <CreditCard className="mr-2 h-5 w-5" />
-                    {createOrderMutation.isPending ? "Creating Order..." : "Pay $104.99 & Start Creation"}
+                    {createCheckoutMutation.isPending ? "Starting Checkout..." : "Pay $104.99 & Start Creation"}
                   </Button>
                   <p className="text-sm text-gray-500 mt-4">
                     Secure payment powered by Stripe • 2-4 business days delivery
