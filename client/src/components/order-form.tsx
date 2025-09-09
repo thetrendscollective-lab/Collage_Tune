@@ -44,19 +44,39 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
 
   const createCheckoutMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE}/api/checkout/session`, {
+      const apiBase = import.meta.env.VITE_API_BASE;
+      const url = `${apiBase}/api/checkout/session`;
+      const payload = {
+        ...data,
+        photoUrls,
+        amount: 9999, // $99.99 in cents
+      };
+      
+      console.log('Creating checkout session:', {
+        apiBase,
+        url,
+        payload
+      });
+
+      const response = await fetch(url, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          ...data,
-          photoUrls,
-          amount: 9999, // $99.99 in cents
-        }),
+        body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
+      
+      console.log('Checkout response:', response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Checkout error response:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+      
+      const result = await response.json();
+      console.log('Checkout success result:', result);
+      return result;
     },
     onSuccess: (data) => {
       toast({
