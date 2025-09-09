@@ -18,7 +18,9 @@ const formSchema = z.object({
   customerName: z.string().min(2, "Name must be at least 2 characters"),
   customerEmail: z.string().email("Please enter a valid email"),
   theme: z.string().optional(),
-  message: z.string().optional(),
+  genre: z.string().min(1, "Please specify a music genre"),
+  language: z.string().min(1, "Please specify the song language"),
+  message: z.string().min(10, "Please tell us about your photos and story").max(400, "Message must be 400 words or less"),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -38,6 +40,8 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       customerName: "",
       customerEmail: "",
       theme: "",
+      genre: "",
+      language: "",
       message: "",
     },
   });
@@ -52,12 +56,6 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
         amount: 9999, // $99.99 in cents
       };
       
-      console.log('Creating checkout session:', {
-        apiBase,
-        url,
-        payload
-      });
-
       const response = await fetch(url, {
         method: "POST",
         headers: { 
@@ -66,30 +64,22 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
         body: JSON.stringify(payload),
       });
       
-      console.log('Checkout response:', response.status, response.statusText);
-      
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Checkout error response:', errorText);
         throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
       
-      const result = await response.json();
-      console.log('Checkout success result:', result);
-      return result;
+      return response.json();
     },
     onSuccess: (data) => {
-      console.log('About to redirect to:', data.url);
       toast({
         title: "Redirecting to checkout...",
         description: "Taking you to secure payment",
       });
       // Redirect to Stripe checkout
       if (data.url) {
-        console.log('Executing redirect now...');
         window.location.href = data.url;
       } else {
-        console.error('No URL in response data:', data);
         toast({
           title: "Error",
           description: "No checkout URL received from server",
@@ -98,9 +88,8 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       }
     },
     onError: (error) => {
-      console.error("Failed to create checkout session", error);
       toast({
-        title: "Error",
+        title: "Error", 
         description: "Failed to start checkout. Please try again.",
         variant: "destructive",
       });
@@ -202,12 +191,52 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   )}
                 />
 
+                <div className="grid md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="genre"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Music Genre</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="e.g., Pop, Rock, Country, R&B, Folk..." 
+                            {...field} 
+                            className="px-4 py-3"
+                            data-testid="input-genre"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="language"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Song Language</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="e.g., English, Spanish, French..." 
+                            {...field} 
+                            className="px-4 py-3"
+                            data-testid="input-language"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="message"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700">Special Message or Story (Optional)</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-700">Special Message or Story (400 words or less)</FormLabel>
                       <FormControl>
                         <Textarea 
                           rows={4} 
@@ -215,8 +244,12 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                           {...field} 
                           className="px-4 py-3"
                           data-testid="textarea-message"
+                          maxLength={2400}
                         />
                       </FormControl>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {field.value?.length || 0} characters (approximately {Math.ceil((field.value?.length || 0) / 6)} words)
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
