@@ -17,11 +17,11 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
               </span>
             </div>
             <h2 className="text-4xl lg:text-6xl font-bold leading-tight mb-4">
-              <span className="text-accent italic">If your pictures could sing...</span>
+              <span className="text-white italic">If your pictures could sing...</span>
             </h2>
             <h3 className="text-3xl lg:text-5xl font-bold leading-tight mb-6">
               Turn Your Photos Into a{" "}
-              <span className="text-accent">Personalized Song</span>
+              <span className="text-white">Personalized Song</span>
             </h3>
             <p className="text-xl text-gray-100 mb-8 leading-relaxed">
               Upload up to 25 photos and videos (up to 30 seconds each) and our talented musicians will create a custom song with a beautiful video montage of your memories.
@@ -36,7 +36,7 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
               </Button>
               <Button 
                 variant="outline"
-                className="border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-4 rounded-xl text-lg font-semibold"
+                className="border-2 border-white/30 text-white/80 hover:bg-white/10 hover:text-white hover:border-white px-8 py-4 rounded-xl text-lg font-semibold backdrop-blur-sm"
                 data-testid="button-watch-example"
               >
                 <Play className="mr-2 h-5 w-5" />
