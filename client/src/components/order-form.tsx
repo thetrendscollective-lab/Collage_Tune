@@ -52,7 +52,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
         body: JSON.stringify({
           ...data,
           photoUrls,
-          amount: 10499, // $104.99 in cents
+          amount: 9999, // $99.99 in cents
         }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -98,7 +98,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
               <h3 className="text-3xl font-bold text-gray-900 mb-4">Create Your Personalized Song</h3>
               <div className="inline-flex items-center bg-accent/10 text-accent px-6 py-3 rounded-full text-lg font-semibold">
                 <Tag className="mr-2 h-5 w-5" />
-                🎉 Launch Special: $104.99 (30% off $149.99)
+                🎉 Launch Special: $99.99 (33% off $150.00)
               </div>
             </div>
 
@@ -198,15 +198,15 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                   <div className="space-y-2 text-gray-600">
                     <div className="flex justify-between">
                       <span>Personalized Song Creation</span>
-                      <span className="line-through text-gray-400">$149.99</span>
+                      <span className="line-through text-gray-400">$150.00</span>
                     </div>
                     <div className="flex justify-between text-green-600 font-medium">
-                      <span>🎉 Launch Discount (30% off)</span>
-                      <span>-$45.00</span>
+                      <span>🎉 Launch Discount (33% off)</span>
+                      <span>-$50.01</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Your Price</span>
-                      <span className="text-green-600 font-semibold">$104.99</span>
+                      <span className="text-green-600 font-semibold">$99.99</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Custom Video Montage</span>
@@ -223,7 +223,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                     <hr className="my-3" />
                     <div className="flex justify-between text-lg font-semibold text-gray-900">
                       <span>Total</span>
-                      <span className="text-green-600">$104.99</span>
+                      <span className="text-green-600">$99.99</span>
                     </div>
                   </div>
                 </div>
@@ -236,7 +236,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                     data-testid="button-create-order"
                   >
                     <CreditCard className="mr-2 h-5 w-5" />
-                    {createCheckoutMutation.isPending ? "Starting Checkout..." : "Pay $104.99 & Start Creation"}
+                    {createCheckoutMutation.isPending ? "Starting Checkout..." : "Pay $99.99 & Start Creation"}
                   </Button>
                   <p className="text-sm text-gray-500 mt-4">
                     Secure payment powered by Stripe • 2-4 business days delivery
