@@ -48,8 +48,8 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
 
   const createCheckoutMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const apiBase = import.meta.env.VITE_API_BASE;
-      const url = `${apiBase}/api/checkout/session`;
+      // Use relative path since frontend and backend are on the same domain
+      const url = `/api/checkout/session`;
       const payload = {
         ...data,
         photoUrls,
