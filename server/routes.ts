@@ -114,10 +114,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Missing required fields" });
       }
 
-      // Get the current domain for return URLs
-      const host = req.get('host');
-      const protocol = req.get('x-forwarded-proto') || (req.secure ? 'https' : 'http');
-      const baseUrl = `${protocol}://${host}`;
+      // Use the current Replit URL for return URLs
+      const baseUrl = `https://${req.get('host')}`;
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
