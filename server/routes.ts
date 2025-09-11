@@ -117,6 +117,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get the Replit URL from the host header
       const host = req.get('host');
       const baseUrl = `https://${host}`;
+      
+      console.log('Creating Stripe session with:');
+      console.log('Host:', host);
+      console.log('Base URL:', baseUrl);
+      console.log('Success URL:', `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`);
+      console.log('Cancel URL:', `${baseUrl}/cancel`);
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
