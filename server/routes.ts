@@ -6,7 +6,7 @@ import { insertOrderSchema } from "@shared/schema";
 import { ObjectStorageService } from "./objectStorage";
 
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-07-30.basil",
 }) : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -88,7 +88,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const file = bucket.file(objectName);
 
       // Check if file exists
-      const [exists] = await file.exists();
+      const [exists] = await file.exists() as [boolean];
       if (!exists) {
         return res.status(404).json({ message: "Image not found" });
       }
@@ -101,7 +101,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create Stripe payment intent
+  // Create Stripe checkout session
+  app.post("/api/checkout/session", async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(500).json({ message: "Payment processing not configured. Please provide Stripe API keys." });
+      }
+
+      const { customerName, customerEmail, theme, message, photoUrls, amount } = req.body;
+      
+      if (!customerName || !customerEmail || !photoUrls || !amount) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      // Get the current domain for return URLs
+      const host = req.get('host');
+      const protocol = req.get('x-forwarded-proto') || (req.secure ? 'https' : 'http');
+      const baseUrl = `${protocol}://${host}`;
+
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: 'Personalized Song Creation',
+                description: 'Custom song with video montage from your photos',
+              },
+              unit_amount: amount, // Amount in cents
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/`,
+        customer_email: customerEmail,
+        metadata: {
+          customerName,
+          customerEmail,
+          theme: theme || '',
+          message: message || '',
+          photoUrls: photoUrls.join(','),
+        },
+      });
+
+      res.json({ url: session.url });
+    } catch (error: any) {
+      console.error('Stripe checkout session error:', error);
+      res.status(500).json({ message: "Error creating checkout session: " + error.message });
+    }
+  });
+
+  // Create Stripe payment intent (for direct payments)
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
       if (!stripe) {
@@ -120,7 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: order.amount, // $150.00 in cents
+        amount: order.amount,
         currency: "usd",
         metadata: {
           orderId: order.id,
@@ -161,6 +214,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (orderId) {
           await storage.updateOrderStatus(orderId, 'payment_confirmed');
+        }
+      }
+
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const { customerName, customerEmail, theme, message, photoUrls } = session.metadata || {};
+        
+        if (customerName && customerEmail && photoUrls) {
+          // Create order from checkout session
+          const order = await storage.createOrder({
+            customerName,
+            customerEmail,
+            theme: theme || '',
+            message: message || '',
+            photoUrls: photoUrls.split(','),
+            amount: session.amount_total || 9999,
+            status: 'payment_confirmed'
+          });
+          
+          console.log('Order created from checkout session:', order.id);
         }
       }
 

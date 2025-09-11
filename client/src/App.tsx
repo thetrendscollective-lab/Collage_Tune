@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Checkout from "@/pages/checkout";
 import OrderStatus from "@/pages/order-status";
 import Admin from "@/pages/admin";
+import Success from "@/pages/success";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/checkout/:orderId" component={Checkout} />
       <Route path="/order/:orderId" component={OrderStatus} />
       <Route path="/admin" component={Admin} />
+      <Route path="/success" component={Success} />
       <Route component={NotFound} />
     </Switch>
   );
