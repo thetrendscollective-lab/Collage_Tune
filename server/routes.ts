@@ -69,7 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded images from cloud storage
   app.get("/api/images/*", async (req, res) => {
     try {
-      const imagePath = req.params[0]; // Get the path after /api/images/
+      const imagePath = (req.params as any)[0]; // Get the path after /api/images/
       const objectStorageService = new ObjectStorageService();
       
       // Parse the path to get bucket and object name
