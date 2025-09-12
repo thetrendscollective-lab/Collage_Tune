@@ -1,11 +1,69 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import Stripe from "stripe";
+import { pool } from "./db";
 
 const app = express();
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+  apiVersion: "2025-07-30.basil",
+});
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
+
+// --- Stripe webhook (must be before app.use(express.json())) ---
+app.post(
+  "/api/stripe/webhook",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
+    const sig = req.headers["stripe-signature"] as string;
+
+    let event: Stripe.Event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    } catch (err: any) {
+      console.error("Webhook signature verification failed:", err?.message);
+      return res.status(400).send(`Webhook Error: ${err?.message}`);
+    }
+
+    if (event.type === "checkout.session.completed") {
+      const s = event.data.object as Stripe.Checkout.Session;
+
+      const sessionId = s.id;
+      const email = s.customer_details?.email ?? null;
+      const name = s.customer_details?.name ?? null;
+      const amount = s.amount_total ?? null;  // integer cents
+      const currency = s.currency ?? null;
+
+      try {
+        await pool.query(
+          `
+          insert into orders (stripe_session_id, email, buyer_name, total_cents, currency, status)
+          values ($1, $2, $3, $4, $5, 'paid')
+          on conflict (stripe_session_id) do update
+            set status = 'paid',
+                email = excluded.email,
+                buyer_name = excluded.buyer_name,
+                total_cents = excluded.total_cents,
+                currency = excluded.currency,
+                updated_at = now()
+          `,
+          [sessionId, email, name, amount, currency]
+        );
+        console.log("✅ Upserted order for session", sessionId);
+      } catch (dbErr) {
+        console.error("❌ DB upsert failed:", dbErr);
+        // still ack so Stripe doesn't retry forever
+      }
+    }
+
+    res.json({ received: true });
+  }
+);
+// --- end Stripe webhook ---
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-import { pool } from "./db";
 
 app.use((req, res, next) => {
   const start = Date.now();
