@@ -31,13 +31,13 @@ export class DatabaseStorage implements IStorage {
     const [order] = await db
       .insert(orders)
       .values({
-        customerName: insertOrder.customerName,
-        customerEmail: insertOrder.customerEmail,
-        theme: insertOrder.theme || null,
-        message: insertOrder.message || null,
-        photoUrls: insertOrder.photoUrls || [],
-        status: insertOrder.status || "pending",
-        amount: insertOrder.amount || 10499,
+        ...insertOrder,
+        // Ensure proper defaults for optional fields
+        theme: insertOrder.theme ?? null,
+        message: insertOrder.message ?? null,
+        photoUrls: insertOrder.photoUrls ?? [],
+        status: insertOrder.status ?? "pending",
+        amount: insertOrder.amount ?? 9999, // $99.99 default for CollageTune
       })
       .returning();
     return order;

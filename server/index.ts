@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import { sql } from "drizzle-orm";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -39,11 +40,13 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
-  // Test DB connection route
+  // Test DB connection route  
   app.get("/test-db", async (req, res) => {
     try {
-      const result = await pool.query("SELECT NOW()");
-      res.json({ time: result.rows[0].now });
+      // Use Drizzle ORM instead of direct pool access for consistency
+      const { db } = await import("./db");
+      const result = await db.execute(sql`SELECT NOW() as current_time`);
+      res.json({ time: result.rows[0].current_time });
     } catch (err) {
       console.error("Database test failed:", err);
       res.status(500).json({ error: "Database connection failed" });
