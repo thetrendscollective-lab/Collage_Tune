@@ -8,6 +8,10 @@ import { ObjectStorageService } from "./objectStorage";
 
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
+// WEBHOOK IDEMPOTENCY - store processed webhook IDs
+// In production, use Redis or database instead of in-memory Set
+const processedWebhooks = new Set<string>();
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Validate required environment variables at startup
   if (!process.env.STRIPE_SECRET_KEY) {
@@ -42,37 +46,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
           process.env.STRIPE_WEBHOOK_SECRET || ''
         );
 
-        console.log(`Processing Stripe webhook: ${event.type}`);
+        console.log(`Processing Stripe webhook: ${event.type} (ID: ${event.id})`);
 
-        // Payment intent handling removed - using Checkout Sessions only
+        // Check webhook idempotency
+        if (processedWebhooks.has(event.id)) {
+          console.log(`Webhook ${event.id} already processed, skipping`);
+          return res.status(200).json({ received: true, status: 'already_processed' });
+        }
 
         if (event.type === 'checkout.session.completed') {
           const session = event.data.object as Stripe.Checkout.Session;
           const { customerName, customerEmail, theme, message, photoUrls } = session.metadata || {};
           
           if (customerName && customerEmail && photoUrls) {
-            // Create order from checkout session
-            const order = await storage.createOrder({
-              customerName,
-              customerEmail,
-              theme: theme || '',
-              message: message || '',
-              photoUrls: photoUrls.split(','),
-              amount: session.amount_total || 9999,
-              status: 'payment_confirmed'
-            });
-            
-            console.log(`Order created from checkout session: ${order.id}`);
+            try {
+              // Create order from checkout session
+              const order = await storage.createOrder({
+                customerName,
+                customerEmail,
+                theme: theme || '',
+                message: message || '',
+                photoUrls: photoUrls.split(','),
+                amount: session.amount_total || 9999,
+                status: 'payment_confirmed'
+              });
+              
+              console.log(`Order created from checkout session: ${order.id}`);
+            } catch (orderError) {
+              console.error("Error creating order:", orderError);
+              // Don't mark as processed on order creation failure
+              return res.status(500).json({ 
+                message: "Failed to create order", 
+                error: orderError instanceof Error ? orderError.message : "Unknown error" 
+              });
+            }
           } else {
             console.warn('Incomplete session metadata:', session.metadata);
           }
         }
 
-        res.json({ received: true });
+        // Mark webhook as successfully processed
+        processedWebhooks.add(event.id);
+        res.status(200).json({ received: true, processed: true });
+        
       } catch (error: any) {
+        if (error.type === 'StripeSignatureVerificationError') {
+          console.error("Webhook signature verification failed:", error.message);
+          return res.status(400).json({ message: "Invalid signature" });
+        }
+        
         console.error("Webhook processing error:", error.message);
-        // Return 400 to indicate webhook should be retried
-        res.status(400).json({ message: "Webhook error: " + error.message });
+        // Return 500 to indicate webhook should be retried by Stripe
+        res.status(500).json({ 
+          message: "Webhook processing failed", 
+          error: error.message 
+        });
       }
     }
   );
@@ -195,8 +223,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const COLLAGETUNE_PRICE = 9999; // $99.99 in cents
       const amount = COLLAGETUNE_PRICE;
 
-      // Use trusted BASE_URL to prevent open redirect vulnerabilities
-      const baseUrl = process.env.BASE_URL || `https://${req.get('host')}`;
+      // Use trusted BASE_URL to prevent open redirect vulnerabilities  
+      if (!process.env.BASE_URL) {
+        console.error("SECURITY WARNING: BASE_URL not set - checkout URLs may be vulnerable to open redirect attacks");
+        return res.status(500).json({ message: "Server configuration error: BASE_URL required" });
+      }
+      const baseUrl = process.env.BASE_URL;
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],

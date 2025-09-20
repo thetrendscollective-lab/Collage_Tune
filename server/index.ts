@@ -56,8 +56,20 @@ app.use((req, res, next) => {
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
-    res.status(status).json({ message });
-    throw err;
+    
+    console.error("Express error handler:", {
+      error: err.message,
+      stack: err.stack,
+      status,
+    });
+    
+    // Send response if not already sent
+    if (!res.headersSent) {
+      res.status(status).json({ message });
+    }
+    
+    // DO NOT throw err - this would crash the server process
+    // Just log the error and continue serving other requests
   });
 
   // Dev server / static files
