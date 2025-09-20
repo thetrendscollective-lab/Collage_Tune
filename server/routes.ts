@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
@@ -10,6 +11,72 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 }) : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // CRITICAL: Stripe webhook MUST be registered BEFORE express.json() middleware
+  // This requires raw body for signature verification
+  app.post("/api/stripe/webhook", 
+    express.raw({ type: "application/json" }),
+    async (req, res) => {
+      try {
+        if (!stripe) {
+          console.error("Stripe not configured - missing STRIPE_SECRET_KEY");
+          return res.status(500).json({ message: "Payment processing not configured" });
+        }
+
+        const sig = req.headers['stripe-signature'];
+        if (!sig) {
+          console.error("Missing Stripe signature header");
+          return res.status(400).json({ message: "Missing stripe signature" });
+        }
+
+        const event = stripe.webhooks.constructEvent(
+          req.body,
+          sig,
+          process.env.STRIPE_WEBHOOK_SECRET || ''
+        );
+
+        console.log(`Processing Stripe webhook: ${event.type}`);
+
+        if (event.type === 'payment_intent.succeeded') {
+          const paymentIntent = event.data.object as Stripe.PaymentIntent;
+          const orderId = paymentIntent.metadata.orderId;
+          
+          if (orderId) {
+            console.log(`Payment succeeded for order ${orderId}`);
+            await storage.updateOrderStatus(orderId, 'payment_confirmed');
+          }
+        }
+
+        if (event.type === 'checkout.session.completed') {
+          const session = event.data.object as Stripe.Checkout.Session;
+          const { customerName, customerEmail, theme, message, photoUrls } = session.metadata || {};
+          
+          if (customerName && customerEmail && photoUrls) {
+            // Create order from checkout session
+            const order = await storage.createOrder({
+              customerName,
+              customerEmail,
+              theme: theme || '',
+              message: message || '',
+              photoUrls: photoUrls.split(','),
+              amount: session.amount_total || 9999,
+              status: 'payment_confirmed'
+            });
+            
+            console.log(`Order created from checkout session: ${order.id}`);
+          } else {
+            console.warn('Incomplete session metadata:', session.metadata);
+          }
+        }
+
+        res.json({ received: true });
+      } catch (error: any) {
+        console.error("Webhook processing error:", error.message);
+        // Return 400 to indicate webhook should be retried
+        res.status(400).json({ message: "Webhook error: " + error.message });
+      }
+    }
+  );
+
   // Get upload URL for file uploads
   app.post("/api/upload-url", async (req, res) => {
     try {
@@ -189,58 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Webhook to handle payment confirmation
-  app.post("/api/stripe-webhook", async (req, res) => {
-    try {
-      if (!stripe) {
-        return res.status(500).json({ message: "Payment processing not configured" });
-      }
-
-      const sig = req.headers['stripe-signature'];
-      if (!sig) {
-        return res.status(400).json({ message: "Missing stripe signature" });
-      }
-
-      const event = stripe.webhooks.constructEvent(
-        req.body,
-        sig,
-        process.env.STRIPE_WEBHOOK_SECRET || ''
-      );
-
-      if (event.type === 'payment_intent.succeeded') {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        const orderId = paymentIntent.metadata.orderId;
-        
-        if (orderId) {
-          await storage.updateOrderStatus(orderId, 'payment_confirmed');
-        }
-      }
-
-      if (event.type === 'checkout.session.completed') {
-        const session = event.data.object as Stripe.Checkout.Session;
-        const { customerName, customerEmail, theme, message, photoUrls } = session.metadata || {};
-        
-        if (customerName && customerEmail && photoUrls) {
-          // Create order from checkout session
-          const order = await storage.createOrder({
-            customerName,
-            customerEmail,
-            theme: theme || '',
-            message: message || '',
-            photoUrls: photoUrls.split(','),
-            amount: session.amount_total || 9999,
-            status: 'payment_confirmed'
-          });
-          
-          console.log('Order created from checkout session:', order.id);
-        }
-      }
-
-      res.json({ received: true });
-    } catch (error: any) {
-      res.status(400).json({ message: "Webhook error: " + error.message });
-    }
-  });
+  // Old webhook endpoint removed - now handled at top of function
 
   // Update order status (for admin/internal use)
   app.patch("/api/orders/:id/status", async (req, res) => {
