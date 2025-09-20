@@ -224,11 +224,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const amount = COLLAGETUNE_PRICE;
 
       // Use trusted BASE_URL to prevent open redirect vulnerabilities  
-      if (!process.env.BASE_URL) {
-        console.error("SECURITY WARNING: BASE_URL not set - checkout URLs may be vulnerable to open redirect attacks");
+      let baseUrl: string;
+      if (process.env.BASE_URL) {
+        baseUrl = process.env.BASE_URL;
+      } else if (process.env.NODE_ENV === 'development') {
+        // Allow fallback in development only
+        baseUrl = `https://${req.get('host')}`;
+        console.warn("DEVELOPMENT: Using Host header for BASE_URL. Set BASE_URL env var for production.");
+      } else {
+        console.error("PRODUCTION ERROR: BASE_URL required to prevent open redirect attacks");
         return res.status(500).json({ message: "Server configuration error: BASE_URL required" });
       }
-      const baseUrl = process.env.BASE_URL;
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
