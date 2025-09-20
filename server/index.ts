@@ -5,8 +5,8 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+// CRITICAL: Body parsing middleware must be AFTER webhook registration
+// Webhooks need raw body for signature verification
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -40,6 +40,7 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+  
   // Test DB connection route  
   app.get("/test-db", async (req, res) => {
     try {

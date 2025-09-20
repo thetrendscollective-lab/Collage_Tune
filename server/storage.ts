@@ -28,17 +28,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
+    const orderData = {
+      customerName: insertOrder.customerName,
+      customerEmail: insertOrder.customerEmail,
+      theme: insertOrder.theme || null,
+      message: insertOrder.message || null,
+      photoUrls: insertOrder.photoUrls || [],
+      status: insertOrder.status || "pending",
+      amount: insertOrder.amount || 15000,
+    };
+    
     const [order] = await db
       .insert(orders)
-      .values({
-        ...insertOrder,
-        // Ensure proper defaults for optional fields
-        theme: insertOrder.theme ?? null,
-        message: insertOrder.message ?? null,
-        photoUrls: insertOrder.photoUrls ?? [],
-        status: insertOrder.status ?? "pending",
-        amount: insertOrder.amount ?? 9999, // $99.99 default for CollageTune
-      })
+      .values(orderData)
       .returning();
     return order;
   }

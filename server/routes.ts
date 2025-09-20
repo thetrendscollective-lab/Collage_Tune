@@ -6,11 +6,19 @@ import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
 import { ObjectStorageService } from "./objectStorage";
 
-const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-07-30.basil",
-}) : null;
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Validate required environment variables at startup
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.error("FATAL: Missing STRIPE_SECRET_KEY environment variable");
+    process.exit(1);
+  }
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    console.error("FATAL: Missing STRIPE_WEBHOOK_SECRET environment variable");
+    process.exit(1);
+  }
+
   // CRITICAL: Stripe webhook MUST be registered BEFORE express.json() middleware
   // This requires raw body for signature verification
   app.post("/api/stripe/webhook", 
@@ -36,15 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         console.log(`Processing Stripe webhook: ${event.type}`);
 
-        if (event.type === 'payment_intent.succeeded') {
-          const paymentIntent = event.data.object as Stripe.PaymentIntent;
-          const orderId = paymentIntent.metadata.orderId;
-          
-          if (orderId) {
-            console.log(`Payment succeeded for order ${orderId}`);
-            await storage.updateOrderStatus(orderId, 'payment_confirmed');
-          }
-        }
+        // Payment intent handling removed - using Checkout Sessions only
 
         if (event.type === 'checkout.session.completed') {
           const session = event.data.object as Stripe.Checkout.Session;
@@ -77,8 +77,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   );
 
+  // Create Express Router for all other API routes with body parsing
+  const apiRouter = express.Router();
+  apiRouter.use(express.json());
+  apiRouter.use(express.urlencoded({ extended: false }));
+
   // Get upload URL for file uploads
-  app.post("/api/upload-url", async (req, res) => {
+  apiRouter.post("/upload-url", async (req, res) => {
     try {
       const objectStorageService = new ObjectStorageService();
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
@@ -90,7 +95,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create a new order
-  app.post("/api/orders", async (req, res) => {
+  apiRouter.post("/orders", async (req, res) => {
     try {
       const validatedData = insertOrderSchema.parse(req.body);
       const order = await storage.createOrder(validatedData);
@@ -101,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get order by ID
-  app.get("/api/orders/:id", async (req, res) => {
+  apiRouter.get("/orders/:id", async (req, res) => {
     try {
       const order = await storage.getOrder(req.params.id);
       if (!order) {
@@ -114,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get orders by email
-  app.get("/api/orders/by-email/:email", async (req, res) => {
+  apiRouter.get("/orders/by-email/:email", async (req, res) => {
     try {
       const orders = await storage.getOrderByEmail(req.params.email);
       res.json(orders);
@@ -123,8 +128,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin endpoint to get all orders
-  app.get("/api/admin/orders", async (req, res) => {
+  // Admin endpoint to get all orders (SECURED)
+  apiRouter.get("/admin/orders", async (req, res) => {
+    // Basic admin authentication check
+    const adminKey = req.headers['x-admin-key'];
+    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
     try {
       const orders = await storage.getAllOrders();
       res.json(orders);
@@ -134,7 +144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Serve uploaded images from cloud storage
-  app.get("/api/images/*", async (req, res) => {
+  apiRouter.get("/images/*", async (req, res) => {
     try {
       const imagePath = (req.params as any)[0]; // Get the path after /api/images/
       const objectStorageService = new ObjectStorageService();
@@ -169,21 +179,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create Stripe checkout session
-  app.post("/api/checkout/session", async (req, res) => {
+  apiRouter.post("/checkout/session", async (req, res) => {
     try {
       if (!stripe) {
         return res.status(500).json({ message: "Payment processing not configured. Please provide Stripe API keys." });
       }
 
-      const { customerName, customerEmail, theme, message, photoUrls, amount } = req.body;
+      const { customerName, customerEmail, theme, message, photoUrls } = req.body;
       
-      if (!customerName || !customerEmail || !photoUrls || !amount) {
+      if (!customerName || !customerEmail || !photoUrls) {
         return res.status(400).json({ message: "Missing required fields" });
       }
 
-      // Get the Replit URL from the host header
-      const host = req.get('host');
-      const baseUrl = `https://${host}`;
+      // SERVER-CONTROLLED PRICING - prevents price tampering
+      const COLLAGETUNE_PRICE = 9999; // $99.99 in cents
+      const amount = COLLAGETUNE_PRICE;
+
+      // Use trusted BASE_URL to prevent open redirect vulnerabilities
+      const baseUrl = process.env.BASE_URL || `https://${req.get('host')}`;
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
@@ -220,46 +233,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create Stripe payment intent (for direct payments)
-  app.post("/api/create-payment-intent", async (req, res) => {
-    try {
-      if (!stripe) {
-        return res.status(500).json({ message: "Payment processing not configured. Please provide Stripe API keys." });
-      }
-
-      const { orderId } = req.body;
-      
-      if (!orderId) {
-        return res.status(400).json({ message: "Order ID is required" });
-      }
-
-      const order = await storage.getOrder(orderId);
-      if (!order) {
-        return res.status(404).json({ message: "Order not found" });
-      }
-
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: order.amount,
-        currency: "usd",
-        metadata: {
-          orderId: order.id,
-          customerEmail: order.customerEmail,
-        },
-      });
-
-      // Update order with payment intent ID
-      await storage.updateOrderPaymentIntent(order.id, paymentIntent.id);
-
-      res.json({ clientSecret: paymentIntent.client_secret });
-    } catch (error: any) {
-      res.status(500).json({ message: "Error creating payment intent: " + error.message });
-    }
-  });
+  // Payment Intent endpoint removed - using Stripe Checkout Sessions only
 
   // Old webhook endpoint removed - now handled at top of function
 
-  // Update order status (for admin/internal use)
-  app.patch("/api/orders/:id/status", async (req, res) => {
+  // Update order status (SECURED - admin only)
+  apiRouter.patch("/orders/:id/status", async (req, res) => {
+    // Basic admin authentication check
+    const adminKey = req.headers['x-admin-key'];
+    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
     try {
       const { status } = req.body;
       const order = await storage.updateOrderStatus(req.params.id, status);
@@ -273,6 +257,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error updating order status: " + error.message });
     }
   });
+
+  // Mount the API router under /api prefix
+  app.use('/api', apiRouter);
 
   const httpServer = createServer(app);
   return httpServer;

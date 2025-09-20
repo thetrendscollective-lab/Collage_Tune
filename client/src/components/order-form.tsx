@@ -53,7 +53,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       const payload = {
         ...data,
         photoUrls,
-        amount: 9999, // $99.99 in cents
+        // Amount removed - server will determine pricing securely
       };
       
       const response = await fetch(url, {
