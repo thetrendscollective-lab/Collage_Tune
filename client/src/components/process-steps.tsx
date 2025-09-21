@@ -5,7 +5,7 @@ export default function ProcessSteps() {
     {
       icon: Upload,
       title: "1. Upload Media",
-      description: "Upload up to 25 photos and videos (up to 30 seconds each) that tell your story",
+      description: "Upload up to 50 photos and videos (up to 30 seconds each) that tell your story",
       color: "bg-primary"
     },
     {

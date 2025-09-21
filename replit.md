@@ -1,6 +1,6 @@
 # Overview
 
-This is a full-stack web application for CollageTune, A Trends Collective Company, a service that creates personalized songs and video montages from customer photos. Users can upload up to 25 photos along with optional themes and messages, then proceed through a Stripe-powered checkout process. The application tracks order status through various stages from initial creation to final delivery.
+This is a full-stack web application for CollageTune, A Trends Collective Company, a service that creates personalized songs and video montages from customer photos. Users can upload up to 50 photos along with optional themes and messages, then proceed through a Stripe-powered checkout process. The application tracks order status through various stages from initial creation to final delivery.
 
 **Brand Mission:** "Turn Moments into Melodies" - We transform your precious photo memories into custom songs with beautiful video montages.
 

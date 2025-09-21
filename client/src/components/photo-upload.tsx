@@ -34,10 +34,10 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
     if (files.length === 0) return;
 
     // Check file limits
-    if (uploadedFiles.length + files.length > 25) {
+    if (uploadedFiles.length + files.length > 50) {
       toast({
         title: "Too many files",
-        description: `You can only upload up to 25 files total. You currently have ${uploadedFiles.length} files.`,
+        description: `You can only upload up to 50 files total. You currently have ${uploadedFiles.length} files.`,
         variant: "destructive",
       });
       return;
@@ -138,7 +138,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
         <div className="text-center mb-12">
           <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Upload Your Photos & Videos</h3>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Drag and drop up to 25 photos and videos (up to 30 seconds each) that tell your story. We'll arrange them into a beautiful video montage.
+            Drag and drop up to 50 photos and videos (up to 30 seconds each) that tell your story. We'll arrange them into a beautiful video montage.
           </p>
         </div>
 
@@ -167,12 +167,12 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
               ) : (
                 <>
                   <Upload className="mr-2 h-5 w-5" />
-                  {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/25)`}
+                  {uploadedFiles.length === 0 ? 'Choose Photos & Videos' : `Upload More Files (${uploadedFiles.length}/50)`}
                 </>
               )}
             </Button>
             <p className="text-sm text-gray-500 mt-4">
-              Maximum 25 files • JPG, PNG, HEIC, MP4, MOV • Photos up to 10MB, Videos up to 50MB & 30 seconds
+              Maximum 50 files • JPG, PNG, HEIC, MP4, MOV • Photos up to 10MB, Videos up to 50MB & 30 seconds
             </p>
           </div>
         </div>
@@ -180,7 +180,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onUrlsChange }: Ph
         {uploadedFiles.length > 0 && (
           <div className="mt-8">
             <h5 className="text-lg font-semibold text-gray-900 mb-4">
-              Uploaded Files ({uploadedFiles.length} of 25)
+              Uploaded Files ({uploadedFiles.length} of 50)
             </h5>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
               {uploadedFiles.map((uploadedFile, index) => (
