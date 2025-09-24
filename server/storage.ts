@@ -33,6 +33,8 @@ export class DatabaseStorage implements IStorage {
       customerEmail: insertOrder.customerEmail,
       theme: insertOrder.theme || null,
       message: insertOrder.message || null,
+      genre: insertOrder.genre || null,
+      language: insertOrder.language || null,
       photoUrls: insertOrder.photoUrls || [],
       status: insertOrder.status || "pending",
       amount: insertOrder.amount || 15000,
@@ -40,7 +42,7 @@ export class DatabaseStorage implements IStorage {
     
     const [order] = await db
       .insert(orders)
-      .values(orderData)
+      .values([orderData])
       .returning();
     return order;
   }

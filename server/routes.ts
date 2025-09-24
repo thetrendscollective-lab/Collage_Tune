@@ -56,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         if (event.type === 'checkout.session.completed') {
           const session = event.data.object as Stripe.Checkout.Session;
-          const { customerName, customerEmail, theme, message, photoUrls } = session.metadata || {};
+          const { customerName, customerEmail, theme, message, genre, language, photoUrls } = session.metadata || {};
           
           if (customerName && customerEmail && photoUrls) {
             try {
@@ -66,12 +66,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 customerEmail,
                 theme: theme || '',
                 message: message || '',
+                genre: genre || '',
+                language: language || '',
                 photoUrls: photoUrls.split(','),
                 amount: session.amount_total || 9999,
                 status: 'payment_confirmed'
               });
               
               console.log(`Order created from checkout session: ${order.id}`);
+              
+              // 🚀 TRIGGER AUTOMATED PROCESSING
+              // Import and start the order processing pipeline
+              const { orderProcessor } = await import('./orderProcessor');
+              
+              // Process the order asynchronously (don't block webhook response)
+              setImmediate(async () => {
+                try {
+                  await orderProcessor.processOrder(order.id);
+                } catch (processingError) {
+                  console.error(`Failed to process order ${order.id}:`, processingError);
+                  // Could implement retry logic or notification system here
+                }
+              });
+              
             } catch (orderError) {
               console.error("Error creating order:", orderError);
               // Don't mark as processed on order creation failure
@@ -213,7 +230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Payment processing not configured. Please provide Stripe API keys." });
       }
 
-      const { customerName, customerEmail, theme, message, photoUrls } = req.body;
+      const { customerName, customerEmail, theme, message, genre, language, photoUrls } = req.body;
       
       if (!customerName || !customerEmail || !photoUrls) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -260,6 +277,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           customerEmail,
           theme: theme || '',
           message: message || '',
+          genre: genre || '',
+          language: language || '',
           photoUrls: photoUrls.join(','),
         },
       });

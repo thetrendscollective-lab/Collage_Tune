@@ -9,6 +9,8 @@ export const orders = pgTable("orders", {
   customerEmail: text("customer_email").notNull(),
   theme: text("theme"),
   message: text("message"),
+  genre: text("genre"), // Music genre (pop, rock, folk, etc.)
+  language: text("language"), // Song language (english, spanish, etc.)
   photoUrls: json("photo_urls").$type<string[]>().notNull().default([]),
   status: text("status").notNull().default("pending"), // pending, payment_confirmed, in_progress, creating_song, creating_video, completed
   stripePaymentIntentId: text("stripe_payment_intent_id"),

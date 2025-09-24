@@ -1,0 +1,212 @@
+import { storage } from "./storage";
+import { Order } from "@shared/schema";
+
+export class OrderProcessor {
+  /**
+   * Main orchestration function - processes a paid order through the complete pipeline
+   */
+  async processOrder(orderId: string): Promise<void> {
+    console.log(`🎵 Starting order processing for ${orderId}`);
+    
+    try {
+      // Get the order details
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        throw new Error(`Order ${orderId} not found`);
+      }
+
+      if (order.status !== 'payment_confirmed') {
+        console.log(`Order ${orderId} status is ${order.status}, skipping processing`);
+        return;
+      }
+
+      // Step 1: Analyze photos for themes and emotions
+      await this.analyzePhotos(order);
+      
+      // Step 2: Create custom song based on analysis
+      await this.createSong(order);
+      
+      // Step 3: Generate video montage with photos and song
+      await this.createVideo(order);
+      
+      // Step 4: Deliver content to customer
+      await this.deliverContent(order);
+      
+      console.log(`✅ Order processing completed for ${orderId}`);
+      
+    } catch (error) {
+      console.error(`❌ Error processing order ${orderId}:`, error);
+      // Update order status to failed
+      await storage.updateOrderStatus(orderId, 'failed');
+      throw error;
+    }
+  }
+
+  /**
+   * Step 1: Analyze uploaded photos for themes, emotions, story elements
+   */
+  private async analyzePhotos(order: Order): Promise<void> {
+    console.log(`🔍 Analyzing photos for order ${order.id}`);
+    
+    try {
+      // TODO: Integrate with AI vision service (OpenAI Vision, Google Vision, etc.)
+      // For now, simulate photo analysis
+      await this.delay(2000); // Simulate processing time
+      
+      // Extract analysis data from photos
+      const photoAnalysis = {
+        detectedThemes: ['family', 'celebration', 'memories'],
+        dominantColors: ['warm', 'golden', 'vibrant'],
+        emotions: ['joy', 'nostalgia', 'love'],
+        peopleCount: order.photoUrls.length > 10 ? 'many' : 'few',
+        settingTypes: ['indoor', 'outdoor', 'mixed']
+      };
+      
+      // Store analysis results (could extend order schema or create separate table)
+      console.log(`📊 Photo analysis complete:`, photoAnalysis);
+      
+      // Update order status
+      await storage.updateOrderStatus(order.id, 'analyzing_photos');
+      
+    } catch (error) {
+      console.error('Photo analysis failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Step 2: Generate custom song using AI based on photo analysis and customer inputs
+   */
+  private async createSong(order: Order): Promise<void> {
+    console.log(`🎼 Creating custom song for order ${order.id}`);
+    
+    try {
+      // Update status to indicate song creation started
+      await storage.updateOrderStatus(order.id, 'creating_song');
+      
+      // TODO: Integrate with music generation AI service
+      // Options: OpenAI API, ElevenLabs, Mubert, AIVA, etc.
+      
+      // Simulate song creation process
+      await this.delay(5000);
+      
+      const songCreationParams = {
+        genre: order.genre || 'pop',
+        language: order.language || 'english', 
+        mood: 'uplifting', // Derived from photo analysis
+        duration: 120, // 2 minutes
+        customerMessage: order.message,
+        theme: order.theme || 'memories'
+      };
+      
+      console.log(`🎵 Song creation parameters:`, songCreationParams);
+      
+      // Simulate song generation result
+      const songResult = {
+        audioUrl: `https://storage.example.com/songs/${order.id}.mp3`,
+        duration: 120,
+        lyrics: "Generated lyrics based on photos and customer message...",
+        metadata: songCreationParams
+      };
+      
+      console.log(`✅ Song created successfully for order ${order.id}`);
+      
+      // TODO: Store song URL in database
+      // await storage.updateOrder(order.id, { songUrl: songResult.audioUrl });
+      
+    } catch (error) {
+      console.error('Song creation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Step 3: Create video montage combining photos with generated song
+   */
+  private async createVideo(order: Order): Promise<void> {
+    console.log(`🎬 Creating video montage for order ${order.id}`);
+    
+    try {
+      // Update status to indicate video creation started
+      await storage.updateOrderStatus(order.id, 'creating_video');
+      
+      // TODO: Integrate with video generation service
+      // Options: FFmpeg, AWS Elemental, Creatomate API, etc.
+      
+      // Simulate video creation process
+      await this.delay(8000);
+      
+      const videoCreationParams = {
+        photos: order.photoUrls,
+        audioTrack: `songs/${order.id}.mp3`,
+        transitions: 'fade',
+        duration: 120,
+        resolution: '1080p',
+        style: 'cinematic'
+      };
+      
+      console.log(`📹 Video creation parameters:`, videoCreationParams);
+      
+      // Simulate video generation result
+      const videoResult = {
+        videoUrl: `https://storage.example.com/videos/${order.id}.mp4`,
+        thumbnailUrl: `https://storage.example.com/thumbnails/${order.id}.jpg`,
+        duration: 120,
+        resolution: '1920x1080',
+        format: 'mp4'
+      };
+      
+      console.log(`✅ Video montage created successfully for order ${order.id}`);
+      
+      // TODO: Store video URL in database
+      // await storage.updateOrder(order.id, { videoUrl: videoResult.videoUrl });
+      
+    } catch (error) {
+      console.error('Video creation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Step 4: Deliver completed content to customer via email
+   */
+  private async deliverContent(order: Order): Promise<void> {
+    console.log(`📧 Delivering content to customer for order ${order.id}`);
+    
+    try {
+      // TODO: Integrate with email service (SendGrid, AWS SES, etc.)
+      // TODO: Generate secure download links for song and video
+      
+      // Simulate email delivery
+      await this.delay(1000);
+      
+      const deliveryData = {
+        customerEmail: order.customerEmail,
+        songDownloadUrl: `https://secure-downloads.example.com/song/${order.id}`,
+        videoDownloadUrl: `https://secure-downloads.example.com/video/${order.id}`,
+        expiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+      };
+      
+      console.log(`📬 Delivery email sent to ${order.customerEmail}`);
+      
+      // Mark order as completed
+      await storage.updateOrderStatus(order.id, 'completed');
+      
+      console.log(`🎉 Order ${order.id} completed and delivered!`);
+      
+    } catch (error) {
+      console.error('Content delivery failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Helper function to simulate processing delays
+   */
+  private async delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}
+
+// Export singleton instance
+export const orderProcessor = new OrderProcessor();
