@@ -5,6 +5,7 @@ import { eq, desc } from "drizzle-orm";
 export interface IStorage {
   getOrder(id: string): Promise<Order | undefined>;
   getOrderByEmail(email: string): Promise<Order[]>;
+  getOrderByStripeSession(sessionId: string): Promise<Order | undefined>;
   getAllOrders(): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrder(id: string, updates: Partial<Order>): Promise<Order | undefined>;
@@ -23,6 +24,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(orders).where(eq(orders.customerEmail, email)).orderBy(desc(orders.createdAt));
   }
 
+  async getOrderByStripeSession(sessionId: string): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.stripeSessionId, sessionId));
+    return order || undefined;
+  }
+
   async getAllOrders(): Promise<Order[]> {
     return await db.select().from(orders).orderBy(desc(orders.createdAt));
   }
@@ -37,6 +43,7 @@ export class DatabaseStorage implements IStorage {
       language: insertOrder.language || null,
       photoUrls: insertOrder.photoUrls || [],
       status: insertOrder.status || "pending",
+      stripeSessionId: insertOrder.stripeSessionId || null,
       amount: insertOrder.amount || 15000,
     };
     

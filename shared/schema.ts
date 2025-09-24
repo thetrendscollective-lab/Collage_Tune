@@ -14,6 +14,7 @@ export const orders = pgTable("orders", {
   photoUrls: json("photo_urls").$type<string[]>().notNull().default([]),
   status: text("status").notNull().default("pending"), // pending, payment_confirmed, in_progress, creating_song, creating_video, completed
   stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeSessionId: text("stripe_session_id").unique(), // For webhook idempotency
   amount: integer("amount").notNull().default(15000), // $150.00 in cents
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

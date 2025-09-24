@@ -60,6 +60,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           if (customerName && customerEmail && photoUrls) {
             try {
+              // Check if order already exists for this session (idempotency)
+              const existingOrder = await storage.getOrderByStripeSession(session.id);
+              if (existingOrder) {
+                console.log(`Order already exists for session ${session.id}, skipping creation`);
+                return res.status(200).json({ received: true, status: 'order_already_exists' });
+              }
+              
               // Create order from checkout session
               const order = await storage.createOrder({
                 customerName,
@@ -70,7 +77,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 language: language || '',
                 photoUrls: photoUrls.split(','),
                 amount: session.amount_total || 9999,
-                status: 'payment_confirmed'
+                status: 'payment_confirmed',
+                stripeSessionId: session.id // Store for idempotency
               });
               
               console.log(`Order created from checkout session: ${order.id}`);

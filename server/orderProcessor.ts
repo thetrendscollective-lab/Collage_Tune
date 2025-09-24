@@ -46,9 +46,12 @@ export class OrderProcessor {
    * Step 1: Analyze uploaded photos for themes, emotions, story elements
    */
   private async analyzePhotos(order: Order): Promise<void> {
-    console.log(`🔍 Analyzing photos for order ${order.id}`);
+    console.log(`🔍 Starting photo analysis for order ${order.id}`);
     
     try {
+      // Update status FIRST so customers see progress immediately
+      await storage.updateOrderStatus(order.id, 'analyzing_photos');
+      
       // TODO: Integrate with AI vision service (OpenAI Vision, Google Vision, etc.)
       // For now, simulate photo analysis
       await this.delay(2000); // Simulate processing time
@@ -65,8 +68,8 @@ export class OrderProcessor {
       // Store analysis results (could extend order schema or create separate table)
       console.log(`📊 Photo analysis complete:`, photoAnalysis);
       
-      // Update order status
-      await storage.updateOrderStatus(order.id, 'analyzing_photos');
+      // TODO: Persist analysis results to database for use in song creation
+      // await storage.updateOrder(order.id, { analysisData: photoAnalysis });
       
     } catch (error) {
       console.error('Photo analysis failed:', error);
@@ -78,10 +81,10 @@ export class OrderProcessor {
    * Step 2: Generate custom song using AI based on photo analysis and customer inputs
    */
   private async createSong(order: Order): Promise<void> {
-    console.log(`🎼 Creating custom song for order ${order.id}`);
+    console.log(`🎼 Starting song creation for order ${order.id}`);
     
     try {
-      // Update status to indicate song creation started
+      // Update status FIRST so customers see progress immediately
       await storage.updateOrderStatus(order.id, 'creating_song');
       
       // TODO: Integrate with music generation AI service
@@ -111,8 +114,12 @@ export class OrderProcessor {
       
       console.log(`✅ Song created successfully for order ${order.id}`);
       
-      // TODO: Store song URL in database
-      // await storage.updateOrder(order.id, { songUrl: songResult.audioUrl });
+      // TODO: Store song URL and metadata in database for delivery
+      // await storage.updateOrder(order.id, { 
+      //   songUrl: songResult.audioUrl,
+      //   songDuration: songResult.duration,
+      //   songLyrics: songResult.lyrics 
+      // });
       
     } catch (error) {
       console.error('Song creation failed:', error);
@@ -124,10 +131,10 @@ export class OrderProcessor {
    * Step 3: Create video montage combining photos with generated song
    */
   private async createVideo(order: Order): Promise<void> {
-    console.log(`🎬 Creating video montage for order ${order.id}`);
+    console.log(`🎬 Starting video creation for order ${order.id}`);
     
     try {
-      // Update status to indicate video creation started
+      // Update status FIRST so customers see progress immediately
       await storage.updateOrderStatus(order.id, 'creating_video');
       
       // TODO: Integrate with video generation service
@@ -158,8 +165,12 @@ export class OrderProcessor {
       
       console.log(`✅ Video montage created successfully for order ${order.id}`);
       
-      // TODO: Store video URL in database
-      // await storage.updateOrder(order.id, { videoUrl: videoResult.videoUrl });
+      // TODO: Store video URL and metadata in database for delivery
+      // await storage.updateOrder(order.id, { 
+      //   videoUrl: videoResult.videoUrl,
+      //   thumbnailUrl: videoResult.thumbnailUrl,
+      //   videoDuration: videoResult.duration 
+      // });
       
     } catch (error) {
       console.error('Video creation failed:', error);
