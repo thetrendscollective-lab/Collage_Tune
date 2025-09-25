@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +22,7 @@ const formSchema = z.object({
   genre: z.string().min(1, "Please specify a music genre"),
   language: z.string().min(1, "Please specify the song language"),
   message: z.string().min(10, "Please tell us about your photos and story").max(400, "Message must be 400 words or less"),
+  keepVideoAudio: z.boolean().default(false),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -43,6 +45,7 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
       genre: "",
       language: "",
       message: "",
+      keepVideoAudio: false,
     },
   });
 
@@ -251,6 +254,30 @@ export default function OrderForm({ photos, photoUrls = [] }: OrderFormProps) {
                         {field.value?.length || 0} characters (approximately {Math.ceil((field.value?.length || 0) / 6)} words)
                       </div>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="keepVideoAudio"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 bg-blue-50 rounded-lg p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          data-testid="checkbox-keep-video-audio"
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="text-sm font-medium text-gray-900">
+                          Keep original audio from video clips
+                        </FormLabel>
+                        <p className="text-xs text-gray-600">
+                          If you upload video clips with audio, check this to keep the original sounds and we'll lower the song volume during those parts. Leave unchecked to remove video audio completely.
+                        </p>
+                      </div>
                     </FormItem>
                   )}
                 />
