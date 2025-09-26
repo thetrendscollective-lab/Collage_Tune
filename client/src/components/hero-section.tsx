@@ -34,6 +34,25 @@ export default function HeroSection({ onScrollToUpload }: HeroSectionProps) {
             <p className="text-xl text-gray-100 mb-8 leading-relaxed">
               Upload up to 50 photos and videos (up to 30 seconds each) and our talented musicians will create a custom song with a beautiful video montage of your memories.
             </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button 
+                onClick={onScrollToUpload}
+                size="lg"
+                className="bg-white text-primary hover:bg-gray-100 px-8 py-4 text-lg font-semibold shadow-xl"
+                data-testid="button-get-started"
+              >
+                Get Started - $99.99
+              </Button>
+              <Button 
+                variant="outline"
+                size="lg"
+                className="border-white text-white hover:bg-white/10 px-8 py-4 text-lg font-semibold"
+                data-testid="button-see-examples"
+              >
+                <Play className="mr-2 h-5 w-5" />
+                See Examples
+              </Button>
+            </div>
           </div>
           <div className="relative">
             <img 
