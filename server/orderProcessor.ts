@@ -44,17 +44,18 @@ export class OrderProcessor {
 
   /**
    * Step 1: Analyze uploaded photos for themes, emotions, story elements
+   * Premium Experience: 12-24 hours for artisanal review
    */
   private async analyzePhotos(order: Order): Promise<void> {
-    console.log(`🔍 Starting photo analysis for order ${order.id}`);
+    console.log(`🎨 Starting artisanal photo review for order ${order.id}`);
     
     try {
       // Update status FIRST so customers see progress immediately
       await storage.updateOrderStatus(order.id, 'analyzing_photos');
       
-      // TODO: Integrate with AI vision service (OpenAI Vision, Google Vision, etc.)
-      // For now, simulate photo analysis
-      await this.delay(2000); // Simulate processing time
+      // Premium experience: 12-24 hours for "our artists to review your photos"
+      const reviewHours = 12 + Math.random() * 12; // Random between 12-24 hours
+      await this.delayHours(reviewHours);
       
       // Extract analysis data from photos
       const photoAnalysis = {
@@ -79,19 +80,18 @@ export class OrderProcessor {
 
   /**
    * Step 2: Generate custom song using AI based on photo analysis and customer inputs
+   * Premium Experience: 24-48 hours for custom composition
    */
   private async createSong(order: Order): Promise<void> {
-    console.log(`🎼 Starting song creation for order ${order.id}`);
+    console.log(`🎼 Starting custom song composition for order ${order.id}`);
     
     try {
       // Update status FIRST so customers see progress immediately
       await storage.updateOrderStatus(order.id, 'creating_song');
       
-      // TODO: Integrate with music generation AI service
-      // Options: OpenAI API, ElevenLabs, Mubert, AIVA, etc.
-      
-      // Simulate song creation process
-      await this.delay(5000);
+      // Premium experience: 24-48 hours for "composing your personalized song"
+      const compositionHours = 24 + Math.random() * 24; // Random between 24-48 hours
+      await this.delayHours(compositionHours);
       
       const songCreationParams = {
         genre: order.genre || 'pop',
@@ -129,19 +129,18 @@ export class OrderProcessor {
 
   /**
    * Step 3: Create video montage combining photos with generated song
+   * Premium Experience: Final 12-24 hours for video mastery
    */
   private async createVideo(order: Order): Promise<void> {
-    console.log(`🎬 Starting video creation for order ${order.id}`);
+    console.log(`🎬 Starting video montage creation for order ${order.id}`);
     
     try {
       // Update status FIRST so customers see progress immediately
       await storage.updateOrderStatus(order.id, 'creating_video');
       
-      // TODO: Integrate with video generation service
-      // Options: FFmpeg, AWS Elemental, Creatomate API, etc.
-      
-      // Simulate video creation process
-      await this.delay(8000);
+      // Premium experience: Final 12-24 hours for "creating your video montage"
+      const videoHours = 12 + Math.random() * 12; // Random between 12-24 hours
+      await this.delayHours(videoHours);
       
       const videoCreationParams = {
         photos: order.photoUrls,
@@ -216,6 +215,21 @@ export class OrderProcessor {
    */
   private async delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Helper function for premium timeline delays (hours instead of milliseconds)
+   * For development/testing, use much shorter delays
+   */
+  private async delayHours(hours: number): Promise<void> {
+    // In development: Use minutes instead of hours for testing (60x faster)
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    const delayMs = isDevelopment 
+      ? hours * 60 * 1000 // Development: hours become minutes 
+      : hours * 60 * 60 * 1000; // Production: actual hours
+    
+    console.log(`⏰ Waiting ${isDevelopment ? hours + ' minutes' : hours + ' hours'} for premium experience...`);
+    return new Promise(resolve => setTimeout(resolve, delayMs));
   }
 }
 
