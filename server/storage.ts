@@ -41,7 +41,7 @@ export class DatabaseStorage implements IStorage {
       message: insertOrder.message || null,
       genre: insertOrder.genre || null,
       language: insertOrder.language || null,
-      photoUrls: insertOrder.photoUrls || [] as string[],
+      photoUrls: (insertOrder.photoUrls || []) as string[],
       keepVideoAudio: insertOrder.keepVideoAudio || false,
       status: insertOrder.status || "pending",
       stripeSessionId: insertOrder.stripeSessionId || null,
